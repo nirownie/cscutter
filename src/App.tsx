@@ -41,9 +41,26 @@ function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const handleFileUpload = useCallback(async (file: File) => {
-    if (!file.type.startsWith('video/')) {
-      alert('Bitte wähle eine Videodatei aus.');
+    // Check if it's a video file
+    const isVideo = file.type.startsWith('video/') || 
+                    file.name.toLowerCase().endsWith('.mp4') ||
+                    file.name.toLowerCase().endsWith('.webm') ||
+                    file.name.toLowerCase().endsWith('.mov') ||
+                    file.name.toLowerCase().endsWith('.avi') ||
+                    file.name.toLowerCase().endsWith('.mkv');
+    
+    if (!isVideo) {
+      alert('Bitte wähle eine Videodatei aus (MP4, WebM, MOV, AVI, MKV).');
       return;
+    }
+
+    // Warn for very large files but don't block
+    const fileSizeGB = file.size / (1024 * 1024 * 1024);
+    if (fileSizeGB > 5) {
+      const proceed = confirm(
+        `Die Datei ist ${fileSizeGB.toFixed(2)} GB groß. Die Analyse kann bei sehr großen Dateien länger dauern. Möchtest du fortfahren?`
+      );
+      if (!proceed) return;
     }
 
     setAppState('uploading');
@@ -324,18 +341,21 @@ function App() {
                 Ziehe dein CS2-Gameplay-Video hierher oder klicke zum Auswählen
               </p>
               <p className="text-sm text-gray-500">
-                Unterstützt: MP4, WebM, MOV • Max. 2GB
+                Unterstützt: MP4, WebM, MOV, AVI, MKV • Max. 10GB
               </p>
               <div className="mt-6 flex items-center justify-center gap-4 text-sm text-gray-500">
                 <span className="flex items-center gap-1"><Zap className="w-4 h-4 text-cs-yellow" /> Auto-Detection</span>
                 <span className="flex items-center gap-1"><Scissors className="w-4 h-4 text-cs-orange" /> Smart Cutting</span>
                 <span className="flex items-center gap-1"><Download className="w-4 h-4 text-cs-green" /> Clip Export</span>
               </div>
+              <div className="mt-4 text-xs text-gray-600">
+                🔒 Alles lokal verarbeitet • Keine Größenbeschränkung
+              </div>
             </div>
             <input
               ref={fileInputRef}
               type="file"
-              accept="video/*"
+              accept="video/*,.mp4,.webm,.mov,.avi,.mkv"
               onChange={handleFileInput}
               className="hidden"
             />
